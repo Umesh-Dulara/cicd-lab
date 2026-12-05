@@ -19,6 +19,6 @@ jobs:
      run: |
       uname -a
       whoami
-      df -h/
+      df -h /
       docker --version
       shellcheck --version 
