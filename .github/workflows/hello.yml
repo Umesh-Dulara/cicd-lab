@@ -1,0 +1,24 @@
+name: Hello CI
+
+on:
+ push:
+  branches: [main]
+ pull_request:
+ workflow_dispatch:
+
+jobs:
+ hello:
+  runs-on: ubuntu-latest
+  steps:
+   - uses: actions/checkout@4
+
+   - name: Say hello
+     run: echo "Hello from $GITHUB_REPOSITORY on $RUNNER_OS"
+
+   - name: Poke around the runner
+     run: |
+      uname -a
+      whoami
+      df -h/
+      docker --version
+      shellcheck --version 
