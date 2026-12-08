@@ -18,7 +18,7 @@ jobs:
           echo "APP:          $APP_NAME"
           echo "LEVEL:        $LEVEL"
           echo "GREETING:     ${{ vars.GREETING }}"
-          echo "Actor:        ${{ github,actor }}"
+          echo "Actor:        ${{ github.actor }}"
           echo "SHA:          ${{ github.sha }}"
           echo "Ref:          ${{ github.ref_name }}"
       - name: Use a secret safely
