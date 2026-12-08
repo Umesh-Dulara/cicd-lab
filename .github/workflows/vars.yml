@@ -1,0 +1,38 @@
+name: Vars & Secrets
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+
+env:
+  APP_NAME: cicd-lab
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    env:
+      LEVEL: job-level
+    steps:
+      - name: contexts
+        run: |
+          echo "APP:          $APP_NAME"
+          echo "LEVEL:        $LEVEL"
+          echo "GREETING:     ${{ vars.GREETING }}"
+          echo "Actor:        ${{ github,actor }}"
+          echo "SHA:          ${{ github.sha }}"
+          echo "Ref:          ${{ github.ref_name }}"
+      - name: Use a secret safely
+        env:
+          MY_SECRET: ${{ secrets.MY_SECRET }}
+        run: |
+          echo "Secret length: ${#MY_SECRET}"
+          echo "Try printing it: $MY_SECRET"
+      - name: Set a step output
+        id: ver
+        run: echo "version=1.0.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+      - name: Read the output
+        run: echo "Version is ${{ steps.ver.outputs.version }}"
+      - name: Set env var for later steps
+        run: echo "BUILD_TIME=$(date -u +%FT%TZ)" >> "$GITHUB_ENV"
+      - name: Read the persisted env var
+        run: echo "Buid at $BUILD_TIME"
