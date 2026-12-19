@@ -4,6 +4,7 @@ Tests for the visitor-counter Flask app.
 Unit tests mock the database and run anywhere.
 Integration tests need a real PostgreSQL and are skipped unless RUN_INTEGRATION=1.
 """
+
 import os
 import threading
 from unittest.mock import MagicMock, patch
@@ -13,8 +14,8 @@ import pytest
 
 import app as app_module
 
-
 # ---------- fixtures ----------
+
 
 @pytest.fixture
 def client():
@@ -33,6 +34,7 @@ def mock_db():
 
 # ---------- /health ----------
 
+
 def test_health_returns_200(client):
     resp = client.get("/health")
     assert resp.status_code == 200
@@ -46,6 +48,7 @@ def test_health_does_not_touch_db(client):
 
 
 # ---------- / (visit) ----------
+
 
 def test_visit_returns_count_from_db(client, mock_db):
     resp = client.get("/")
@@ -78,8 +81,9 @@ def test_visit_returns_500_when_counter_row_missing(client, mock_db):
 
 
 def test_visit_returns_500_when_db_unavailable(client):
-    with patch.object(app_module, "get_db_connection",
-                      side_effect=Exception("Could not connect")):
+    with patch.object(
+        app_module, "get_db_connection", side_effect=Exception("Could not connect")
+    ):
         assert client.get("/").status_code == 500
 
 
@@ -101,10 +105,13 @@ def test_post_to_visit_not_allowed(client):
 
 # ---------- get_db_connection retry logic ----------
 
+
 def test_connect_succeeds_first_try():
     conn = MagicMock()
-    with patch.object(pg8000.dbapi, "connect", return_value=conn) as connect, \
-         patch.object(app_module.time, "sleep") as sleep:
+    with (
+        patch.object(pg8000.dbapi, "connect", return_value=conn) as connect,
+        patch.object(app_module.time, "sleep") as sleep,
+    ):
         assert app_module.get_db_connection() is conn
     connect.assert_called_once()
     sleep.assert_not_called()
@@ -124,8 +131,10 @@ def test_connect_passes_config_and_int_port():
 def test_connect_retries_then_succeeds():
     conn = MagicMock()
     err = pg8000.dbapi.OperationalError("not ready")
-    with patch.object(pg8000.dbapi, "connect", side_effect=[err, err, conn]) as connect, \
-         patch.object(app_module.time, "sleep") as sleep:
+    with (
+        patch.object(pg8000.dbapi, "connect", side_effect=[err, err, conn]) as connect,
+        patch.object(app_module.time, "sleep") as sleep,
+    ):
         assert app_module.get_db_connection() is conn
     assert connect.call_count == 3
     assert sleep.call_count == 2
@@ -134,28 +143,38 @@ def test_connect_retries_then_succeeds():
 
 def test_connect_gives_up_after_5_retries():
     err = pg8000.dbapi.OperationalError("down")
-    with patch.object(pg8000.dbapi, "connect", side_effect=err) as connect, \
-         patch.object(app_module.time, "sleep"):
-        with pytest.raises(Exception, match="Could not connect"):
-            app_module.get_db_connection()
+    with (
+        patch.object(pg8000.dbapi, "connect", side_effect=err) as connect,
+        patch.object(app_module.time, "sleep"),
+        pytest.raises(app_module.DatabaseUnavailableError, match="Could not connect"),
+    ):
+        app_module.get_db_connection()
     assert connect.call_count == 5
 
 
 def test_connect_does_not_swallow_unrelated_errors():
-    with patch.object(pg8000.dbapi, "connect", side_effect=ValueError("bad")), \
-         patch.object(app_module.time, "sleep"):
-        with pytest.raises(ValueError):
-            app_module.get_db_connection()
+    with (
+        patch.object(pg8000.dbapi, "connect", side_effect=ValueError("bad")),
+        patch.object(app_module.time, "sleep"),
+        pytest.raises(ValueError, match="bad"),
+    ):
+        app_module.get_db_connection()
 
 
-@pytest.mark.xfail(strict=True,
-                   reason="BUG: pg8000 raises InterfaceError (not OperationalError) "
-                          "when the DB isn't accepting connections yet, so no retry happens")
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "BUG: pg8000 raises InterfaceError (not OperationalError) when the DB "
+        "isn't accepting connections yet, so no retry happens"
+    ),
+)
 def test_connect_retries_on_connection_refused():
     conn = MagicMock()
     err = pg8000.dbapi.InterfaceError("Can't create a connection to host db")
-    with patch.object(pg8000.dbapi, "connect", side_effect=[err, conn]), \
-         patch.object(app_module.time, "sleep"):
+    with (
+        patch.object(pg8000.dbapi, "connect", side_effect=[err, conn]),
+        patch.object(app_module.time, "sleep"),
+    ):
         assert app_module.get_db_connection() is conn
 
 
@@ -171,13 +190,15 @@ integration = pytest.mark.skipif(
 def real_db():
     conn = app_module.get_db_connection()
     cur = conn.cursor()
-    cur.execute("CREATE TABLE IF NOT EXISTS visitor_count (id INT PRIMARY KEY, count INT NOT NULL)")
+    cur.execute(
+        "CREATE TABLE IF NOT EXISTS visitor_count "
+        "(id INT PRIMARY KEY, count INT NOT NULL)"
+    )
     cur.execute("DELETE FROM visitor_count")
     cur.execute("INSERT INTO visitor_count (id, count) VALUES (1, 0)")
     conn.commit()
     cur.close()
     conn.close()
-    yield
 
 
 @integration
