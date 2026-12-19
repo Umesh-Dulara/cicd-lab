@@ -50,7 +50,7 @@ jobs:
       DB_HOST: localhost
       DB_PORT: 5432
       DB_NAME: counter_db
-      DB_USER: posgres
+      DB_USER: postgres
       DB_PASS: postgres
       RUN_INTEGRATION: "1"
     steps:
