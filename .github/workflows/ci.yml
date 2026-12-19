@@ -21,7 +21,7 @@ jobs:
       - name: Run shellcheck
         run: shellcheck scripts/*.sh
       - name: Run hadolint
-        uses: hadolint/hadolint-action@3.1.0
+        uses: hadolint/hadolint-action@v3.1.0
         with:
           dockerfile: Dockerfile
   test:
