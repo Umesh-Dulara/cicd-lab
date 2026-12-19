@@ -1,12 +1,16 @@
 name: CI
 on:
   push:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
   workflow_dispatch:
-  paths-ignore:
-    - '**.md'
-    - 'docs/**'
-    - 'LICENSE'
 permissions:
   contents: read
 concurrency:
