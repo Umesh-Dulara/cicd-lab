@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-cncurrency:
+concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
