@@ -5,7 +5,7 @@ import pg8000.dbapi
 from flask import Flask, jsonify
 
 app = Flask(__name__)
-
+#envs
 DB_HOST = os.getenv("DB_HOST", "db")
 DB_NAME = os.getenv("DB_NAME", "counter_db")
 DB_USER = os.getenv("DB_USER", "postgres")
