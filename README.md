@@ -1,3 +1,4 @@
+[![CI](https://github.com/Umesh-Dulara/cicd-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Umesh-Dulara/cicd-lab/actions/workflows/ci.yml)
 #Docker file
 The dockerfile is written in two stages.builder stage use python:3.11-alpine as the base layer.
 Stage 1 is used for install python dependencies.
