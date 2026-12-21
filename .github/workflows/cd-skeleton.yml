@@ -1,0 +1,27 @@
+name: CI-CD skeleton
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps: [{ run: echo "lint "}]
+  test:
+    runs-on: ubuntu-latest
+    steps: [{ run: echo "test" }]
+  build:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps: [{ run: echo "build + push image" }]
+  deploy-staging:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: staging
+    steps: [{ run: echo "deploy staging"}]
+  deploy-prod:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps: [{ run: echo "deploy prod" }]
