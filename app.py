@@ -12,7 +12,7 @@ DB_USER = os.getenv("DB_USER", "postgres")
 DB_PASS = os.getenv("DB_PASS", "postgres")
 DB_PORT = os.getenv("DB_PORT", "5432")
 
-
+#class
 class DatabaseUnavailableError(Exception):
     """Raised when PostgreSQL is still unreachable after all retries."""
 
