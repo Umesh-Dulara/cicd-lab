@@ -91,7 +91,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: test-report-*
+          pattern: test-report-*
+          merge-multiple: true
   docker-build:
     needs: [lint, test]
     timeout-minutes: 15
