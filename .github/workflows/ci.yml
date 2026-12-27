@@ -78,9 +78,10 @@ jobs:
       - name: Run tests
         run: python -m pytest -v --junitxml=report.xml
       - name: Upload artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-report
+          name: test-report-${{ matrix.python-version }}
           path: report.xml
           retention-days: 7
   download-artifact:
@@ -90,7 +91,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: test-report
+          name: test-report-*
   docker-build:
     needs: [lint, test]
     timeout-minutes: 15
