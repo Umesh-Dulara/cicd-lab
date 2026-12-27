@@ -1,5 +1,5 @@
 [![CI](https://github.com/Umesh-Dulara/cicd-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Umesh-Dulara/cicd-lab/actions/workflows/ci.yml)
-[![Release](https://github.com/Umesh-Dulara/cicd-lab/actions/workflows/release.yml/badge.svg)](https://github.com/Umesh-Dulara/cicd-lab/actions/workflows/release.yml)
+[![Release](https://github.com/Umesh-Dulara/cicd-lab/actions/workflows/release.yml/badge.svg?event=push)](https://github.com/Umesh-Dulara/cicd-lab/actions/workflows/release.yml)
 
 # cicd-lab
 
