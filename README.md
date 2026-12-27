@@ -1,23 +1,42 @@
 [![CI](https://github.com/Umesh-Dulara/cicd-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Umesh-Dulara/cicd-lab/actions/workflows/ci.yml)
+[![Release](https://github.com/Umesh-Dulara/cicd-lab/actions/workflows/release.yml/badge.svg)](https://github.com/Umesh-Dulara/cicd-lab/actions/workflows/release.yml)
+
+# cicd-lab
+
+A Flask + PostgreSQL counter application used to practice containerization, automated testing, and CI/CD pipelines with GitHub Actions.
+
 ![CI-CD Diagram](./Assets/CI-CDskeleton.svg)
-#Docker file
-The dockerfile is written in two stages.builder stage use python:3.11-alpine as the base layer.
-Stage 1 is used for install python dependencies.
-Second stage also use python:3.11-alpine as base layer which less than 100MBs.
-Installed libraries and Source code is copied to the second stage.
 
-#Makefile
+## Architecture & Files
 
-Makefile has 4 targets with build, run, push and clean.
-note - Makefile is targets are only rsponsible for the flask-app image except for the run which spin up the both flask-app and the database.
+- **`app.py` / `init.sql`**: Flask application served via `gunicorn` on port `5000`, backed by PostgreSQL.
+- **`Dockerfile`**: Multi-stage build using `python:3.11-alpine` (`builder` installs dependencies from `requirements.txt`, `runtime` copies installed packages and `app.py`, runs as non-root `appuser`, and includes a `HEALTHCHECK`).
+- **`docker-compose.yml`**: Runs the `web` (Flask) and database (PostgreSQL) services together locally.
+- **`tests/test_app.py`**: `pytest` suite supporting both unit tests and PostgreSQL integration tests (`RUN_INTEGRATION=1`).
+- **`scripts/service_check.sh`**: Utility script linted with `shellcheck` in CI.
 
-#version_update.sh
+## GitHub Actions Workflows
 
-This is a simple bash script that update the version number in .env before building the image.
-You can choose the digits to increase according to your rebuild purpose.
-1. Major update
-2. Minor update
-3. Patch update
-The script suppor all 3 choices at once.Make shure when typing seperate them with spaces.
+- **CI (`.github/workflows/ci.yml`)**: Triggered on pushes to `main`, pull requests (ignoring `*.md`, `docs/**`, and `LICENSE`), and manual `workflow_dispatch`:
+  1. **`lint`**: Runs `ruff`, `shellcheck scripts/*.sh`, and `hadolint` on `Dockerfile`.
+  2. **`test`**: Runs `pytest` across a Python `3.10` / `3.11` / `3.12` matrix against a `postgres:16` service container, and uploads `report.xml` as a workflow artifact (`retention-days: 7`).
+  3. **`download-artifact`**: Downloads the `test-report` artifact after `test`.
+  4. **`docker-build`**: Builds the Docker image with Buildx and GitHub Actions layer caching (`type=gha`) after `lint` and `test` pass.
+- **Release (`.github/workflows/release.yml`)**: Triggered on semver tag pushes (`v*.*.*`). Builds and pushes the container image to `ghcr.io` tagged with both the semver version and the full commit SHA, then creates a GitHub Release with auto-generated notes.
+- **Additional lab workflows**: `cd-skeleton.yml`, `cache-lab.yml`, `vars.yml`, and `hello.yml`.
 
+## Local Usage
 
+Run the app and PostgreSQL locally with Docker Compose:
+
+```bash
+docker compose up -d
+```
+
+Run tests locally with `pytest`:
+
+```bash
+python -m pytest -v
+```
+
+The `Makefile` also provides `build`, `run`, `push`, and `clean` targets for local Docker Compose workflows.
