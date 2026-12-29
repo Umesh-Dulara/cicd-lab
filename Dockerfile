@@ -1,11 +1,11 @@
-FROM python:3.11-alpine As builder
+FROM python:3.15-alpine As builder
 RUN adduser -D appuser
 USER appuser
 WORKDIR /home/appuser/
 COPY --chown=appuser:appuser requirements.txt .
 RUN pip install --user --no-cache-dir -r requirements.txt 
 
-FROM python:3.11-alpine As runtime
+FROM python:3.15-alpine As runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 RUN adduser -D appuser && \ 
